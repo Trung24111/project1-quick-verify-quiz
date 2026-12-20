@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quick-Verify-Quiz — Hệ thống Xác thực Kiến thức Chớp nhoáng</title>
+  <link rel="stylesheet" href="css/common.css">
+  <style>
+    .hero {
+      background: var(--brand-gradient);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 48px 36px;
+      box-shadow: var(--shadow-lg);
+      margin-bottom: 24px;
+    }
+    .hero h1 {
+      font-size: clamp(26px, 4vw, 38px);
+      line-height: 1.25;
+      margin: 14px 0;
+      max-width: 760px;
+    }
+    .hero p {
+      color: rgba(255, 255, 255, 0.92);
+      max-width: 680px;
+      margin-bottom: 24px;
+      font-size: 15px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+    .step-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--primary-tint);
+      color: var(--primary);
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="app-navbar">
+      <a class="app-logo" href="index.html">
+        <span class="app-logo__mark">Q</span>
+        <span>Quick-Verify-Quiz</span>
+      </a>
+      <div id="landing-nav-right" class="nav-right">
+        <span class="badge badge-primary">Đề tài số 3 · Nhóm 3</span>
+        <a class="btn btn-primary" href="login.html">Đăng nhập</a>
+      </div>
+    </header>
+
+    <section class="hero">
+      <span class="badge" style="background:rgba(255,255,255,0.2); color:#ffffff;">Xác thực kiến thức thật · Chống lạm dụng AI</span>
+      <h1>Nộp bài tập về nhà &amp; Xác thực kiến thức qua Quiz chớp nhoáng</h1>
+      <p>Ngay sau khi nộp file bài tập, hệ thống tự động mở bộ Quiz 40–50 câu phân tầng độ khó (60% Dễ – 20% Vận dụng – 20% Khó) trong tối đa 45 phút, tích hợp giám sát Anti-cheat cho cả Web &amp; Mobile.</p>
+      <div id="landing-hero-actions" class="hero-actions">
+        <a id="hero-primary-cta" class="btn" style="background:#ffffff; color:#4f46e5;" href="login.html">Bắt đầu đăng nhập</a>
+        <a class="btn" style="background:rgba(255,255,255,0.16); color:#ffffff; border-color:rgba(255,255,255,0.45);" href="home.html">Xem nhanh Trang Sinh viên</a>
+        <a class="btn" style="background:rgba(255,255,255,0.16); color:#ffffff; border-color:rgba(255,255,255,0.45);" href="lecturer.html">Xem nhanh Cổng Giảng viên</a>
+      </div>
+    </section>
+
+    <section class="steps-grid">
+      <article class="card">
+        <div class="step-num">1</div>
+        <h3 style="margin-bottom:6px;">Đăng nhập &amp; Tìm môn học</h3>
+        <p style="font-size:14px; color:var(--text-secondary);">Sinh viên đăng nhập tài khoản trường, lọc đúng môn học và giảng viên phụ trách để xem bài tập đang mở.</p>
+      </article>
+      <article class="card">
+        <div class="step-num">2</div>
+        <h3 style="margin-bottom:6px;">Nộp tệp &amp; Cam kết Anti-cheat</h3>
+        <p style="font-size:14px; color:var(--text-secondary);">Tải lên file bài tập (.pdf, .docx, .zip, .html, .js, .py tối đa 10 MB) và đồng ý bật giám sát chống gian lận.</p>
+      </article>
+      <article class="card">
+        <div class="step-num">3</div>
+        <h3 style="margin-bottom:6px;">Làm Quiz kiểu Azota (45 phút)</h3>
+        <p style="font-size:14px; color:var(--text-secondary);">Trả lời đúng để bảo toàn điểm bài tập; mỗi câu sai/bỏ trống trừ 0,25đ (40 câu). Nhật ký Anti-cheat gửi thẳng cho giảng viên.</p>
+      </article>
+    </section>
+  </main>
+  <script src="js/auth.js"></script>
+  <script>
+    // Giữ trạng thái đăng nhập nhất quán ngay cả khi người dùng quay lại Landing Page (index.html)
+    (function () {
+      const session = window.QVQAuth && window.QVQAuth.getCurrentSession();
+      if (!session || !session.user) return;
+
+      const u = session.user;
+      const isLecturer = u.role === "lecturer";
+      const portalUrl = isLecturer ? "lecturer.html" : "home.html";
+      const portalLabel = isLecturer ? "Vào Cổng Giảng viên" : "Vào Trang chủ Sinh viên";
+
+      const navRight = document.getElementById("landing-nav-right");
+      if (navRight) {
+        navRight.innerHTML = `
+          <span style="font-size:13px; color:var(--text-secondary);">Xin chào, <strong>${u.fullName}</strong></span>
+          <a class="btn btn-primary" href="${portalUrl}">${portalLabel}</a>
+          <button id="landing-logout-btn" class="btn btn-outline" type="button">Đăng xuất</button>
+        `;
+        document.getElementById("landing-logout-btn").addEventListener("click", () => {
+          window.QVQAuth.logout();
+          window.location.reload();
+        });
+      }
+
+      const heroCta = document.getElementById("hero-primary-cta");
+      if (heroCta) {
+        heroCta.href = portalUrl;
+        heroCta.textContent = portalLabel;
+      }
+    })();
+  </script>
+</body>
+</html>

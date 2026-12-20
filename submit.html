@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nộp bài tập — Quick-Verify-Quiz</title>
+  <link rel="stylesheet" href="css/common.css">
+  <style>
+    .dropzone {
+      border: 2px dashed #cbd5e1;
+      border-radius: var(--radius-card);
+      padding: 28px 20px;
+      text-align: center;
+      background: var(--bg-page);
+      cursor: pointer;
+    }
+    .dropzone:hover {
+      border-color: var(--primary);
+      background: var(--primary-tint);
+    }
+    .rules-box {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 20px;
+    }
+    .rule-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin: 14px 0;
+    }
+    .rule-list li {
+      padding-left: 12px;
+      border-left: 3px solid var(--primary);
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="app-navbar">
+      <a class="app-logo" href="home.html">
+        <span class="app-logo__mark">Q</span>
+        <span>Nộp bài &amp; Xác thực</span>
+      </a>
+      <a class="btn btn-outline" href="home.html">← Quay lại danh sách</a>
+    </header>
+
+    <section class="card">
+      <span id="submit-subject-badge" class="badge badge-primary">WEB101 · Lập trình Web Frontend</span>
+      <h1 id="submit-title" class="section-title" style="margin-top:8px;">Bài tập Tuần 2: Thiết kế giao diện &amp; DOM</h1>
+      <p id="submit-meta" class="section-subtitle">Giảng viên: Lý Anh Huy · Hạn nộp: 20/12/2026 · 23:59</p>
+
+      <div class="two-col">
+        <!-- Cột trái: Tải tệp & ghi chú -->
+        <div>
+          <div class="form-group">
+            <label>1. Tải tệp bài tập lên hệ thống</label>
+            <div class="dropzone" id="file-dropzone">
+              <p style="font-weight:600; margin-bottom:6px;">Chọn tệp bài tập từ máy hoặc dùng tệp mẫu để test nhanh</p>
+              <p style="font-size:13px; color:var(--text-secondary); margin-bottom:14px;">
+                Hỗ trợ: <span class="mono">.pdf, .docx, .zip, .html, .js, .py</span> (Tối đa 10 MB)
+              </p>
+              <input id="file-input" type="file" accept=".pdf,.docx,.zip,.html,.js,.py" style="display:none;">
+              <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px;">
+                <button id="pick-file-btn" class="btn btn-outline" type="button">Chọn tệp từ máy</button>
+                <button id="mock-file-btn" class="btn btn-primary" type="button">Gắn nhanh tệp mẫu</button>
+              </div>
+            </div>
+            <div id="file-ok-box" class="alert alert-success" style="display:none; margin-top:12px;"></div>
+            <div id="file-err-box" class="alert alert-danger" style="display:none; margin-top:12px;"></div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="student-note">2. Ghi chú cho giảng viên (tùy chọn)</label>
+            <textarea id="student-note" class="form-control" rows="3" maxlength="300" placeholder="VD: Em đã hoàn thành giao diện responsive và kiểm thử trên Chrome..."></textarea>
+          </div>
+        </div>
+
+        <!-- Cột phải: Quy chế Quiz & Anti-cheat -->
+        <aside class="rules-box">
+          <h3 style="font-size:16px; margin-bottom:4px;">Quy chế Quiz Xác thực &amp; Anti-cheat</h3>
+          <p style="font-size:13px; color:var(--text-secondary);">Ngay sau khi bấm nộp bài, hệ thống sẽ mở bài Quiz:</p>
+          <ul class="rule-list">
+            <li><strong>Số câu &amp; Thời gian:</strong> <span id="rule-quiz-info">40 câu trắc nghiệm ngắn · Tổng 45 phút (đếm ngược).</span></li>
+            <li><strong>Phân tầng độ khó:</strong> 60% Dễ (24 câu) · 20% Vận dụng (8 câu) · 20% Khó (8 câu), xáo trộn ngẫu nhiên.</li>
+            <li><strong>Cách tính điểm:</strong> Đúng giữ nguyên điểm bài tập; mỗi câu sai hoặc bỏ trống trừ <strong>0,25đ</strong>.</li>
+            <li><strong>Giám sát Anti-cheat:</strong> Chặn chuột phải/copy/F12, phát hiện chuyển tab hoặc thu nhỏ trình duyệt (tối đa 3 lần cảnh báo).</li>
+          </ul>
+
+          <label style="display:flex; align-items:flex-start; gap:8px; font-size:13px; margin:16px 0; cursor:pointer;">
+            <input id="agree-rules-checkbox" type="checkbox">
+            <span>Tôi đã hiểu quy chế và đồng ý bật giám sát Anti-cheat trong suốt 45 phút làm bài.</span>
+          </label>
+
+          <button id="start-quiz-btn" class="btn btn-primary" style="width:100%;" type="button" disabled>
+            Nộp bài &amp; Kích hoạt Quiz
+          </button>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/store.js"></script>
+  <script src="js/submit.js"></script>
+</body>
+</html>
