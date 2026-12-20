@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trang chủ Sinh viên — Quick-Verify-Quiz</title>
+  <link rel="stylesheet" href="css/common.css">
+  <style>
+    .filter-bar {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .assignment-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .assignment-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .assignment-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+    @media (max-width: 820px) {
+      .filter-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="app-navbar">
+      <a class="app-logo" href="home.html">
+        <span class="app-logo__mark">Q</span>
+        <span>Trang chủ Sinh viên</span>
+      </a>
+      <div class="nav-right">
+        <span style="font-size:13px; color:var(--text-secondary);">
+          Xin chào, <strong id="student-greeting">Nguyễn Minh An (22110045)</strong>
+        </span>
+        <button id="logout-btn" class="btn btn-outline" type="button">Đăng xuất</button>
+      </div>
+    </header>
+
+    <section class="card">
+      <h1 class="section-title">Tìm kiếm Môn học &amp; Bài tập về nhà</h1>
+      <p class="section-subtitle">Chọn bài tập đang mở để tải file nộp bài và kích hoạt phiên Quiz xác thực kiến thức.</p>
+
+      <div class="filter-bar">
+        <input id="search-input" class="form-control" type="search" placeholder="Tìm tên bài tập, môn học hoặc giảng viên...">
+        <select id="subject-filter" class="form-control">
+          <option value="all">Tất cả môn học</option>
+        </select>
+        <select id="lecturer-filter" class="form-control">
+          <option value="all">Tất cả giảng viên</option>
+        </select>
+      </div>
+
+      <div id="assignment-list" class="assignment-grid"></div>
+    </section>
+  </main>
+
+  <script src="js/auth.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>

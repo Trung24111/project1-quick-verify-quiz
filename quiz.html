@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bảng Quiz Xác thực — Quick-Verify-Quiz</title>
+  <link rel="stylesheet" href="css/common.css">
+  <style>
+    .quiz-hud {
+      position: sticky;
+      top: 12px;
+      z-index: 40;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+    }
+    .quiz-timer {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--primary);
+      background: var(--primary-tint);
+      padding: 6px 14px;
+      border-radius: 8px;
+    }
+    .quiz-timer.is-urgent {
+      color: var(--danger);
+      background: var(--danger-tint);
+    }
+    .quiz-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 330px;
+      gap: 20px;
+      align-items: start;
+    }
+    .question-card {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .question-text {
+      font-size: 17px;
+      font-weight: 600;
+      margin: 16px 0 18px;
+      white-space: pre-line;
+    }
+    .option-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .option-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 15px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      cursor: pointer;
+      text-align: left;
+      font-size: 14px;
+      width: 100%;
+    }
+    .option-item:hover {
+      border-color: var(--primary);
+      background: #f8faff;
+    }
+    .option-item.is-selected {
+      border-color: var(--primary);
+      background: var(--primary-tint);
+      font-weight: 600;
+    }
+    .option-key {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .option-item.is-selected .option-key {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+    .quiz-footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .azota-panel {
+      position: sticky;
+      top: 90px;
+    }
+    .azota-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin: 14px 0;
+    }
+    .q-num-btn {
+      height: 36px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .q-num-btn.is-answered {
+      background: var(--success-tint);
+      border-color: var(--success);
+      color: #065f46;
+    }
+    .q-num-btn.is-flagged {
+      background: var(--warning-tint);
+      border-color: var(--warning);
+      color: #92400e;
+    }
+    .q-num-btn.is-current {
+      outline: 2px solid var(--primary);
+      border-color: var(--primary);
+    }
+    .legend {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    @media (max-width: 900px) {
+      .quiz-layout {
+        grid-template-columns: 1fr;
+      }
+      .azota-panel {
+        position: static;
+      }
+      .azota-grid {
+        grid-template-columns: repeat(8, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <!-- KHU VỰC LÀM BÀI QUIZ -->
+    <section id="quiz-active-view">
+      <header class="quiz-hud">
+        <div>
+          <div id="quiz-header-sub" style="font-size:13px; color:var(--text-secondary);">WEB101 · Bộ đề 40 câu (60% Dễ – 20% Vận dụng – 20% Khó)</div>
+          <strong id="quiz-progress-text">Đã trả lời: 0 / 40 câu</strong>
+        </div>
+        <div class="nav-right">
+          <span id="anticheat-badge" class="badge badge-success">Anti-cheat: An toàn · Vi phạm 0/3</span>
+          <button id="test-cheat-btn" class="btn btn-outline" type="button" title="Dùng để demo cảnh báo gian lận nhanh">Test rời tab</button>
+          <div id="quiz-timer" class="quiz-timer mono">45:00</div>
+          <button id="finish-quiz-btn" class="btn btn-success" type="button">Hoàn thành Quiz</button>
+        </div>
+      </header>
+
+      <div id="anticheat-banner" class="alert alert-danger" style="display:none;"></div>
+
+      <div class="quiz-layout">
+        <!-- Cột trái: Câu hỏi hiện tại -->
+        <article id="question-card" class="card question-card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+            <div class="nav-right">
+              <span id="q-index-badge" class="badge badge-primary">Câu 1 / 40</span>
+              <span id="q-cat-badge" class="badge badge-info">HTML</span>
+              <span id="q-diff-badge" class="badge badge-success">Dễ</span>
+            </div>
+            <button id="flag-btn" class="btn btn-outline" type="button">Đánh dấu xem lại</button>
+          </div>
+
+          <div id="q-text" class="question-text">Đang tải bộ câu hỏi...</div>
+          <div id="q-options" class="option-list"></div>
+
+          <div class="quiz-footer">
+            <button id="prev-btn" class="btn btn-outline" type="button">← Câu trước</button>
+            <button id="next-btn" class="btn btn-primary" type="button">Câu tiếp theo →</button>
+          </div>
+        </article>
+
+        <!-- Cột phải: Bảng điều hướng kiểu Azota -->
+        <aside class="card azota-panel">
+          <h3 style="font-size:15px;">Bảng câu hỏi (Kiểu Azota)</h3>
+          <p style="font-size:12px; color:var(--text-secondary); margin-top:2px;">Nhấn vào số câu để di chuyển nhanh</p>
+          <div id="azota-grid" class="azota-grid"></div>
+          <div class="legend">
+            <div><span class="legend-dot" style="background:#fff; border:1px solid #cbd5e1;"></span>Chưa làm</div>
+            <div><span class="legend-dot" style="background:#ecfdf5; border:1px solid #10b981;"></span>Đã làm</div>
+            <div><span class="legend-dot" style="background:#fffbeb; border:1px solid #f59e0b;"></span>Xem lại</div>
+            <div><span class="legend-dot" style="background:#eef2ff; border:2px solid #4f46e5;"></span>Đang xem</div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- KHU VỰC KẾT QUẢ XÁC THỰC -->
+    <section id="quiz-result-view" class="card" style="display:none;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:18px;">
+        <div>
+          <span id="result-status-badge" class="badge badge-success">Xác thực hợp lệ</span>
+          <h1 id="result-title" class="section-title" style="margin-top:8px;">Kết quả Xác thực Kiến thức Chớp nhoáng</h1>
+        </div>
+        <div class="nav-right">
+          <a class="btn btn-outline" href="lecturer.html">Xem bên Cổng Giảng viên</a>
+          <a class="btn btn-primary" href="home.html">Về trang chính</a>
+        </div>
+      </div>
+
+      <div id="result-stats" class="stat-grid"></div>
+      <div id="result-tier-box" class="alert alert-success"></div>
+      <div id="result-log-box"></div>
+    </section>
+  </main>
+
+  <!-- MODAL CẢNH BÁO GIAN LẬN (Khớp màn 08 trên Figma) -->
+  <div id="cheat-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <span id="modal-violation-badge" class="badge badge-danger">CẢNH BÁO VI PHẠM ANTI-CHEAT</span>
+      <h2 style="font-size:19px; margin:12px 0 8px;">Phát hiện bạn vừa rời khỏi màn hình làm bài!</h2>
+      <p style="font-size:13.5px; color:var(--text-secondary); margin-bottom:14px;">
+        Hệ thống đã ghi nhận thời điểm vi phạm vào nhật ký gửi giảng viên. Nếu chạm mốc <strong>3/3 lần</strong>, bài Quiz sẽ tự động thu ngay lập tức.
+      </p>
+      <div id="modal-log-list" class="alert alert-warning" style="font-size:12.5px;"></div>
+      <button id="close-cheat-modal-btn" class="btn btn-primary" style="width:100%;" type="button">
+        Tôi đã hiểu &amp; Quay lại làm bài
+      </button>
+    </div>
+  </div>
+
+  <script src="data/quiz-questions-40.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/quiz-bank.js"></script>
+  <script src="js/quiz.js"></script>
+</body>
+</html>
