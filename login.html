@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng Nhập — Quick-Verify-Quiz (Nhóm 3)</title>
+  <link rel="stylesheet" href="css/login.css">
+</head>
+<body>
+  <main id="auth-card" class="auth-card">
+    <!-- MÀN HÌNH ĐĂNG NHẬP -->
+    <section id="login-view">
+      <div class="auth-header">
+        <span class="badge badge-primary">Quick-Verify-Quiz</span>
+        <h1>Đăng Nhập Hệ Thống</h1>
+        <p>Dành cho Sinh viên &amp; Giảng viên — Nhóm 3</p>
+      </div>
+
+      <div id="login-alert" class="alert alert-danger" style="display:none;" role="alert"></div>
+
+      <form id="login-form" novalidate>
+        <div class="role-switch" role="group" aria-label="Chọn vai trò đăng nhập">
+          <button class="role-btn is-active" type="button" data-role="student">Sinh viên</button>
+          <button class="role-btn" type="button" data-role="lecturer">Giảng viên</button>
+        </div>
+
+        <div class="form-group">
+          <label id="login-id-label" for="login-identifier">Email hoặc Mã số sinh viên</label>
+          <input
+            id="login-identifier"
+            class="form-control"
+            type="text"
+            autocomplete="username"
+            placeholder="VD: 22110045@student.hcmute.edu.vn hoặc 22110045"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="login-password">Mật khẩu</label>
+          <input
+            id="login-password"
+            class="form-control"
+            type="password"
+            autocomplete="current-password"
+            placeholder="Nhập mật khẩu (tối thiểu 6 ký tự)"
+            required
+          >
+        </div>
+
+        <div class="form-row">
+          <label class="remember-label">
+            <input id="login-remember" type="checkbox" checked>
+            <span>Ghi nhớ tôi</span>
+          </label>
+          <a class="link-btn" href="#" onclick="return false;">Quên mật khẩu?</a>
+        </div>
+
+        <button id="login-submit-btn" class="btn btn-primary btn-full" type="submit">Đăng Nhập</button>
+      </form>
+
+      <div class="demo-hints">
+        <div><strong>Tài khoản mẫu test nhanh (Demo Tuần 3):</strong></div>
+        <div class="demo-hints__actions">
+          <button id="fill-student-btn" class="chip-btn" type="button">Điền SV (22110045)</button>
+          <button id="fill-lecturer-btn" class="chip-btn" type="button">Điền GV (Lý Anh Huy)</button>
+          <button id="fill-wrong-btn" class="chip-btn" type="button">Test sai mật khẩu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH XÁC NHẬN PHIÊN & KIỂM THỬ KHO 40 CÂU HỎI -->
+    <section id="session-view" style="display:none;">
+      <div class="auth-header" style="text-align:left; margin-bottom:14px;">
+        <span id="session-role-badge" class="badge badge-success">Đã xác thực</span>
+        <h1 style="font-size:21px;">Đăng nhập thành công!</h1>
+        <p>Phiên đăng nhập đã được lưu chuẩn JSON IN – OUT sẵn sàng ghép nối với trang Trang chủ &amp; Bảng Quiz.</p>
+      </div>
+
+      <div id="session-user-info" class="session-box"></div>
+
+      <div class="session-actions">
+        <a id="enter-portal-link" class="btn btn-primary" href="home.html">Vào Trang chủ Sinh viên</a>
+        <button id="shuffle-bank-btn" class="btn btn-outline" type="button">Xáo trộn lại đề 40 câu (60-20-20)</button>
+        <button id="logout-btn" class="btn btn-outline" type="button">Đăng xuất</button>
+      </div>
+
+      <div class="bank-preview">
+        <strong style="font-size:14px;">Kiểm thử Kho 40 câu hỏi mẫu (Module Quiz Bank)</strong>
+        <p id="bank-stats" style="font-size:12.5px; color:var(--text-secondary); margin-top:4px;"></p>
+        <div id="bank-list" class="bank-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="data/accounts.js"></script>
+  <script src="data/quiz-questions-40.js"></script>
+  <script src="jslog/auth.js"></script>
+  <script src="jslog/quiz-bank.js"></script>
+  <script src="jslog/login-page.js"></script>
+</body>
+</html>
